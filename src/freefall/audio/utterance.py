@@ -70,6 +70,13 @@ _STOP_WORDS = {
     "never mind",
     "nevermind",
     "freeze",
+    # Telugu (whole utterances, never a substring of a longer request).
+    "ఆపు",
+    "ఆపండి",
+    "ఆగు",
+    "ఆగండి",
+    "రద్దు చేయి",
+    "రద్దు చేయండి",
     # French
     "arrête",
     "arrete",

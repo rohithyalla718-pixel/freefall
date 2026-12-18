@@ -1,5 +1,8 @@
 # Freefall for Windows
 
+For Telugu commands and the optional single-request microphone launcher, see
+[Windows + Telugu preview](../../docs/windows-telugu.md).
+
 The Windows client: the shared Rust core (`../core`) plus real Windows
 backends. One binary, `freefall-windows`, talks to the brain over the loopback
 WebSocket like the macOS app does.

@@ -1,4 +1,4 @@
-"""Instant commands: a small English grammar matched before any model call.
+"""Instant commands: a small multilingual grammar matched before any model call.
 
     open <app or folder>       -> open "<name>"
     scroll up|down [N]         -> scroll X Y 0 DY   (N notches of 3 lines, default 3)
@@ -46,6 +46,34 @@ MAX_NOTCHES = 30
 MAX_OPEN_CHARS = 60
 PAGE_FRACTION = 0.85  # a page: this much of the frame height, so a little context stays
 MAX_PAGES = 10
+
+# Whole-utterance aliases only. Reuse the existing parser so platform-specific
+# shortcuts, browser scoping and repeat expiry stay identical across languages.
+# Do not translate substrings: quoted text and longer tasks belong to the planner.
+_TELUGU_ALIASES = {
+    "కిందికి స్క్రోల్ చేయి": "scroll down",
+    "కిందికి స్క్రోల్ చేయండి": "scroll down",
+    "పైకి స్క్రోల్ చేయి": "scroll up",
+    "పైకి స్క్రోల్ చేయండి": "scroll up",
+    "తదుపరి ట్యాబ్": "next tab",
+    "మునుపటి ట్యాబ్": "previous tab",
+    "కొత్త ట్యాబ్ తెరువు": "new tab",
+    "కొత్త ట్యాబ్ తెరవండి": "new tab",
+    "వెనక్కి వెళ్ళు": "go back",
+    "ముందుకు వెళ్ళు": "go forward",
+    "ఈ పేజీలో వెతుకు": "find on this page",
+    "పేజీని రిఫ్రెష్ చేయి": "reload",
+    "జూమ్ ఇన్": "zoom in",
+    "జూమ్ అవుట్": "zoom out",
+    "క్లిక్ చేయి": "click",
+    "క్లిక్ చేయండి": "click",
+    "డబుల్ క్లిక్ చేయి": "double click",
+    "రైట్ క్లిక్ చేయి": "right click",
+    "మళ్ళీ": "again",
+    "మళ్లీ": "again",
+    "ఇంకొంచెం": "a little more",
+    "చేసింది రద్దు చేయి": "undo",
+}
 
 # Words that make a phrase a task for the model rather than an instant command.
 _TASKY = re.compile(
@@ -206,6 +234,9 @@ def match(
     """
     if not isinstance(text, str) or "\n" in text.strip() or len(text) > MAX_TYPE_CHARS + 16:
         return None
+    alias = _TELUGU_ALIASES.get(unicodedata.normalize("NFC", " ".join(text.split())).rstrip(" .!।"))
+    if alias is not None:
+        text = alias
     # Do this before stripping sentence punctuation: a final dot or ! may
     # belong to the address. Keep multi-part requests on the planner path.
     request = _POLITE.sub("", text.strip())
